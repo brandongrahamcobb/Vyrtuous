@@ -197,22 +197,21 @@ class ScheduledTasks(commands.Cog):
                 role = guild.get_role(role_snowflake)
                 if role:
                     for entry in entries:
-                        for member_snowflake in entry.member_snowflake:
-                            try:
-                                member = await guild.fetch_member(member_snowflake)
-                                if role in member.roles:
-                                    continue
-                                else:
-                                    await autoassign_role_service.removed_role(
-                                        guild_snowflake=guild_snowflake,
-                                        member_snowflake=member_snowflake,
-                                        role_snowflake=int(role_snowflake),
-                                    )
-                                    removed_roles.add(role.name)
-                            except discord.NotFound:
-                                pass
-                            except discord.HTTPException:
-                                pass
+                        try:
+                            member = await guild.fetch_member(entry.member_snowflake)
+                            if role in member.roles:
+                                continue
+                            else:
+                                await autoassign_role_service.removed_role(
+                                    guild_snowflake=guild_snowflake,
+                                    member_snowflake=entry.member_snowflake,
+                                    role_snowflake=int(role_snowflake),
+                                )
+                                removed_roles.add(role.name)
+                        except discord.NotFound:
+                            pass
+                        except discord.HTTPException:
+                            pass
             self.__bot.logger.debug(f"Removed roles: {', '.join(removed_roles)}")
 
 
