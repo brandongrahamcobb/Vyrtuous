@@ -20,6 +20,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 from discord.ext import commands
 
 from vyrtuous.bot.discord_bot import DiscordBot
+from vyrtuous.db.database_factory import DatabaseFactory
+from vyrtuous.db.permission_entry import PermissionEntry
 from vyrtuous.permissions import load_permissions
 from vyrtuous.utils.channels import video_channel_service
 from vyrtuous.utils.moderation import flag_service, voice_mute_service
@@ -30,6 +32,7 @@ class Startup(commands.Cog):
 
     def __init__(self, bot: DiscordBot):
         self.__bot = bot
+        self.__cache = {}
 
     async def cog_load(self) -> None:
         await active_member_service.populate()
@@ -38,7 +41,6 @@ class Startup(commands.Cog):
         await vegan_service.populate()
         await video_channel_service.populate()
         await voice_mute_service.populate(target="auto")
-
 
 async def setup(bot: DiscordBot):
     await bot.add_cog(Startup(bot))

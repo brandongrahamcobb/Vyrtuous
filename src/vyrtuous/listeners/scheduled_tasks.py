@@ -33,9 +33,11 @@ from vyrtuous.clean import (
     clean_voice_mute_service,
 )
 from vyrtuous.db.database import Database
+from vyrtuous.db.database_factory import DatabaseFactory
+from vyrtuous.db.permission_entry import PermissionEntry
 from vyrtuous.utils.moderation import flag_service
 from vyrtuous.utils.statistics import system_monitoring_service
-from vyrtuous.utils.users import active_member_service
+from vyrtuous.utils.users import active_member_service, autoassign_role_service, vegan_service
 
 
 class ScheduledTasks(commands.Cog):
@@ -67,6 +69,8 @@ class ScheduledTasks(commands.Cog):
             self.check_expired_video_only_channels.start()
         if not self.clean_inactive_members.is_running():
             self.clean_inactive_members.start()
+        if not self.check_revoked_autoassign_roles.is_running():
+            self.check_revoked_autoassign_roles.start()
 
     @tasks.loop(hours=1)
     async def clean_inactive_members(self) -> None:
@@ -173,6 +177,45 @@ class ScheduledTasks(commands.Cog):
             self.__bot.logger.error(
                 f"Error during database backup: {str(e).capitalize()}"
             )
+
+    @tasks.loop(minutes=5)
+    async def check_revoked_autoassign_roles(
+        self,
+    ) -> None:
+        bot: DiscordBot = DiscordBot.get_instance()
+        for guild in bot.guilds:
+            guild_snowflake = guild.id
+            autoassign_role_snowflakes = await autoassign_role_service.get_autoassign_roles(
+                guild_snowflake
+            )
+            database_factory: DatabaseFactory = DatabaseFactory(PermissionEntry)
+            removed_roles = set()
+            for role_snowflake in autoassign_role_snowflakes:
+                entries = await database_factory.select(
+                    role_snowflake=role_snowflake, singular=False
+                )
+                role = guild.get_role(role_snowflake)
+                if role:
+                    for entry in entries:
+                        for member_snowflake in entry.member_snowflake:
+                            try:
+                                member = await guild.fetch_member(member_snowflake)
+                                if role in member.roles:
+                                    continue
+                                else:
+                                    await autoassign_role_service.removed_role(
+                                        guild_snowflake=guild_snowflake,
+                                        member_snowflake=member_snowflake,
+                                        role_snowflake=int(role_snowflake),
+                                    )
+                                    removed_roles.add(role.name)
+                            except discord.NotFound:
+                                pass
+                            except discord.HTTPException:
+                                pass
+            self.__bot.logger.debug(f"Removed roles: {', '.join(removed_roles)}")
+
+
 
 async def setup(bot: DiscordBot):
     await bot.add_cog(ScheduledTasks(bot))
