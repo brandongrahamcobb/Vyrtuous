@@ -69,6 +69,7 @@ class DiscordBot(commands.Bot):
         self.config = config
         intents.message_content = False
         intents.presences = False
+        intents.members = False
         super().__init__(
             command_prefix=config["discord_command_prefix"],
             help_command=None,

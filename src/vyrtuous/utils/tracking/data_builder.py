@@ -174,12 +174,8 @@ async def save_data(
         guild = bot.get_guild(guild_snowflake)
         if guild is None:
             raise GuildNotFound(str(guild_snowflake))
-        total_guild_members = sum(1 for member in guild.members if not member.bot)
-        online_members = sum(
-            1
-            for member in guild.members
-            if not member.bot and member.status != discord.Status.offline
-        )
+        total_guild_members = guild.member_count or 0
+        online_members = guild.approximate_presence_count or 0
         total_voice_members = sum(
             len([member for member in channel.members if not member.bot])
             for channel in guild.voice_channels

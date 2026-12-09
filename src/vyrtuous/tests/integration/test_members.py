@@ -34,7 +34,6 @@ from vyrtuous.tests.integration.test_suite import (
 )
 
 ROLE_ID = 10000000000000200
-OTHER_GUILD_SNOWFLAKE = 10000000000000501
 
 
 COMMAND = "members"
@@ -47,10 +46,9 @@ BASE_PERMISSIONS = [
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "role, other_guild, extra_permissions",
+    "role, extra_permissions",
     [
-        ("{role_snowflake}", None, []),
-        ("{role_snowflake}", "{other_guild_snowflake}", ["other_guilds"]),
+        ("{role_snowflake}", []),
     ],
 )
 @pytest.mark.asyncio
@@ -58,7 +56,6 @@ async def test_members_text_command(
     bot,
     prefix: str,
     role: str,
-    other_guild: str | None,
     extra_permissions: list[str],
 ):
     docstring = """
@@ -90,25 +87,19 @@ async def test_members_text_command(
             )
             r = role.format(role_snowflake=ROLE_ID)
             full = f"{prefix}{COMMAND} {r}"
-            if other_guild is None:
-                g = other_guild
-            else:
-                g = other_guild.format(other_guild_snowflake=OTHER_GUILD_SNOWFLAKE)
-                full += f" {g}"
             captured = await send_message(bot=bot, content=full)
             assert captured["end_result"] == ["success"]
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "role, other_guild, extra_permissions",
+    "role, extra_permissions",
     [
-        ("{role_snowflake}", None, []),
-        ("{role_snowflake}", "{other_guild_snowflake}", ["other_guilds"]),
+        ("{role_snowflake}", []),
     ],
 )
 async def test_members_app_command(
-    bot, role: str, other_guild: str | None, extra_permissions: list[str]
+    bot, role: str, extra_permissions: list[str]
 ):
     docstring = """
     Get the role members by ID.
@@ -140,10 +131,6 @@ async def test_members_app_command(
             cog = bot.get_cog("InfoAppCommands")
             command = cog.list_role_members_app_command
             r = role.format(role_snowflake=ROLE_ID)
-            if other_guild is None:
-                g = other_guild
-            else:
-                g = other_guild.format(other_guild_snowflake=OTHER_GUILD_SNOWFLAKE)
             objects = setup(bot)
             msg = build_message(
                 author=objects.get("author", None),
@@ -160,14 +147,9 @@ async def test_members_app_command(
             )
             transformer = AppTarget()
             resolved_role = await transformer.transform(inx, r)
-            if g:
-                resolved_guild = await transformer.transform(inx, g)
-            else:
-                resolved_guild = None
-
             async with capture_command() as end_results:
                 await command.callback(
-                    cog, interaction=inx, role=resolved_role, guild=resolved_guild
+                    cog, interaction=inx, role=resolved_role
                 )
             for kind, content in end_results:
                 assert kind == "success"

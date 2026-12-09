@@ -860,32 +860,16 @@ class InfoAppCommands(commands.Cog):
     @metadata(permission="command.info.members")
     @app_commands.command(name="members", description="List role members.")
     @app_commands.describe(
-        role="Specify a role ID/mention.", guild="Specify a server ID."
+        role="Specify a role ID/mention."
     )
     async def list_role_members_app_command(
         self,
         interaction: discord.Interaction,
         role: app_commands.Transform[TargetObject, AppTarget],
-        guild: app_commands.Transform[TargetObject | None, AppTarget] = None,
     ) -> discord.Message:
         tick = Tick(bot=self.__bot, interaction=interaction)
         bot: DiscordBot = DiscordBot.get_instance()
         permission_state: PermissionState = bot.registry.get(PermissionState)
-        if interaction.guild is None:
-            return await tick.end(
-                warning="This command must target a valid server.", ephemeral=True
-            )
-        if guild is None:
-            guild_snowflake = interaction.guild.id
-            members = interaction.guild.members
-        else:
-            if isinstance(guild.target, discord.Guild):
-                members = guild.target.members
-                guild_snowflake = guild.target.id
-            else:
-                return await tick.end(
-                    warning="This command must target a valid server.", ephemeral=True
-                )
         # if interaction.channel is None:
         #     return await tick.end(
         #         warning="This command must be used in a server channel.", ephemeral=True
@@ -899,6 +883,7 @@ class InfoAppCommands(commands.Cog):
                 if role.target.color.value
                 else discord.Color.blurple()
             )
+            members = role.target.members
         else:
             return await tick.end(warning="This command must target a valid role.", ephemeral=True)
         await tick.defer()
@@ -907,14 +892,7 @@ class InfoAppCommands(commands.Cog):
             member_snowflake=interaction.user.id,
             requested=["command.info.members", "command.info.scope.role", "command.info.scope.guild"],
         )
-        if interaction.guild.id != guild_snowflake:
-            await permission_service.has_permissions_at_all(
-                permission_state=permission_state,
-                member_snowflake=interaction.user.id,
-                requested=["other_guilds"],
-            )
         embeds = []
-        members = [member for member in members if role.target in member.roles]
         chunk_size = 12
         for index in range(0, len(members), chunk_size):
             chunk = members[index : index + chunk_size]

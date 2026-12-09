@@ -1160,31 +1160,11 @@ class InfoTextCommands(commands.Cog):
         role: TargetObject = commands.parameter(
             converter=Target,
             description="Specify a role ID/mention.",
-        ),
-        guild: TargetObject | None = commands.parameter(
-            converter=Target,
-            default=None,
-            description="Specify a server ID.",
-        ),
+        )
     ) -> discord.Message:
         tick = Tick(bot=self.__bot, ctx=ctx)
         bot: DiscordBot = DiscordBot.get_instance()
         permission_state: PermissionState = bot.registry.get(PermissionState)
-        if ctx.guild is None:
-            return await tick.end(
-                warning="This command must target a valid server."
-            )
-        if guild is None:
-            guild_snowflake = ctx.guild.id
-            members = ctx.guild.members
-        else:
-            if isinstance(guild.target, discord.Guild):
-                members = guild.target.members
-                guild_snowflake = guild.target.id
-            else:
-                return await tick.end(
-                    warning="This command must target a valid server."
-                )
         # if ctx.channel is None:
         #     return await tick.end(
         #         warning="This command must be used in a server channel."
@@ -1198,6 +1178,7 @@ class InfoTextCommands(commands.Cog):
                 if role.target.color.value
                 else discord.Color.blurple()
             )
+            members = role.target.members
         else:
             return await tick.end(warning="This command must target a valid role.")
         await permission_service.has_permissions_at_all(
@@ -1205,14 +1186,7 @@ class InfoTextCommands(commands.Cog):
             member_snowflake=ctx.author.id,
             requested=["command.info.members", "command.info.scope.role", "command.info.scope.guild"],
         )
-        if ctx.guild.id != guild_snowflake:
-            await permission_service.has_permissions_at_all(
-                permission_state=permission_state,
-                member_snowflake=ctx.author.id,
-                requested=["other_guilds"],
-            )
         embeds = []
-        members = [member for member in members if role.target in member.roles]
         chunk_size = 12
         for index in range(0, len(members), chunk_size):
             chunk = members[index : index + chunk_size]
