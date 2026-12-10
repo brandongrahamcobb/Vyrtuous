@@ -65,21 +65,23 @@ async def clean_expired_automutes() -> int:
                 channel_snowflakes.discard(channel_snowflake)
             for automute in automutes:
                 member_snowflake = automute.member_snowflake
-                member = guild.get_member(member_snowflake)
-                if member is None:
-                    continue
-                else:
-                    await voice_mute_database_factory.delete(
-                        channel_snowflake=channel_snowflake,
-                        guild_snowflake=guild_snowflake,
-                        member_snowflake=member_snowflake,
-                        target="auto",
-                    )
-                    count += 1
+                try:
+                    member = await guild.fetch_member(member_snowflake)
                     if member in channel.members:
                         try:
                             await member.edit(mute=False, reason="Undoing automute")
                         except discord.Forbidden:
                             continue
+                except discord.NotFound:
+                    continue
+                except discord.HTTPException:
+                    continue
+                count += 1
+                await voice_mute_database_factory.delete(
+                    channel_snowflake=channel_snowflake,
+                    guild_snowflake=guild_snowflake,
+                    member_snowflake=member_snowflake,
+                    target="auto",
+                )
         bot.logger.debug("Cleaned up expired automutes.")
     return count
