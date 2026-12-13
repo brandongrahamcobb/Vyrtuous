@@ -42,10 +42,3 @@ class SnowflakeContext:
                     raise ChannelNotFound(str(channel_snowflake))
             if member_snowflake:
                 self.member_snowflake = member_snowflake
-                member = self.guild.get_member(member_snowflake)
-                if member is None:
-                    simplified_member = self.bot.registry.get(MemberState).active.get(
-                        member_snowflake, None
-                    )
-                    if simplified_member is None:
-                        raise MemberNotFound(str(member_snowflake))

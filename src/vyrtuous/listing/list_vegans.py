@@ -93,6 +93,20 @@ async def build_pages(guild_snowflake: int, obj) -> str | list[discord.Embed]:
         )
     )
 
+    if isinstance(obj, discord.Guild):
+        vegan_n = sum(
+            len(member_data.get("vegans", {}))
+            for guild_data in processed_dictionary.data.values()
+            for member_data in guild_data.get("members", {}).values()
+        )
+        embed = discord.Embed(
+            title=title,
+            description=f"**Total active vegans:** {vegan_n}",
+            color=discord.Color.blue(),
+        )
+        return [embed] if vegan_n else "No active vegans found."
+ 
+
     vegan_n = 0
     for guild_snowflake, guild_data in processed_dictionary.data.items():
         field_count = 0

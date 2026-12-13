@@ -79,11 +79,8 @@ async def warn(
     channel = guild.get_channel(channel_snowflake)
     if channel is None:
         return
-    member = guild.get_member(member_snowflake)
-    if member is None:
-        return
     flags = bot.registry.get(MemberState).flagged
-    flag_reason = flags[guild_snowflake].get(member.id, {}).get(channel.id, None)
+    flag_reason = flags[guild_snowflake].get(member_snowflake, {}).get(channel.id, None)
     if flag_reason is not None and "Vegan" in channel.name:
         if isinstance(channel, discord.channel.VocalGuildChannel):
             if bot.registry.get(ChannelState).should_notify(
@@ -92,13 +89,15 @@ async def warn(
                 member_snowflake=member_snowflake,
                 timeout=300.0,
             ):
-                embed = discord.Embed(
-                    title=f"\u26a0\ufe0f {member.display_name} is flagged",
-                    description=f"**Channel:** {channel.mention}\n**Reason:** {flag_reason}",
-                    color=discord.Color.red(),
-                )
-                embed.set_thumbnail(url=member.display_avatar.url)
-                await channel.send(embed=embed)
+                member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
+                if member is not None:
+                    embed = discord.Embed(
+                        title=f"\u26a0\ufe0f {member.display_name} is flagged",
+                        description=f"**Channel:** {channel.mention}\n**Reason:** {flag_reason}",
+                        color=discord.Color.red(),
+                    )
+                    embed.set_thumbnail(url=member.display_avatar.url)
+                    await channel.send(embed=embed)
         bot.registry.get(ChannelState).record(
             channel_snowflake=channel_snowflake,
             guild_snowflake=guild_snowflake,

@@ -162,6 +162,31 @@ async def build_pages(
         )
     )
 
+    if isinstance(obj, discord.Guild):
+        vmute_n = sum(
+            len(member_data.get("text_mutes", {}))
+            for guild_data in processed_dictionary.data.values()
+            for member_data in guild_data.get("members", {}).values()
+        )
+        embed = discord.Embed(
+            title=title,
+            description=f"**Total active voice-mutes:** {vmute_n}",
+            color=discord.Color.blue(),
+        )
+        return [embed] if vmute_n else "No active voice-mutes found."
+    elif isinstance(obj, discord.abc.GuildChannel):
+        vmute_n = sum(
+            obj.id in member_data.get("text_mutes", {})
+            for guild_data in processed_dictionary.data.values()
+            for member_data in guild_data.get("members", {}).values()
+        )
+        embed = discord.Embed(
+            title=title,
+            description=f"**Total active voice-mutes:** {vmute_n}",
+            color=discord.Color.blue(),
+        )
+        return [embed] if vmute_n else "No active voice-mutes found."
+
     vmute_n = 0
     for guild_snowflake, guild_data in processed_dictionary.data.items():
         field_count = 0

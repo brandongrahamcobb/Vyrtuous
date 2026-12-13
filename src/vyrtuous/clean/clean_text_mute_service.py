@@ -51,8 +51,8 @@ async def clean_expired_text_mutes() -> int:
                     f"Unable to locate channel {channel_snowflake} in guild {guild.name} ({guild_snowflake}) while cleaning up expired text-mute."
                 )
                 continue
-            try:
-                member = await guild.fetch_member(member_snowflake)
+            member = await bot.registry.get(MemberState).get_or_fetch_and_cache(guild=guild, member_snowflake=member_snowflake)
+            if member is not None:
                 try:
                     await channel.set_permissions(
                         target=member,
@@ -64,7 +64,7 @@ async def clean_expired_text_mutes() -> int:
                     bot.logger.error(str(e).capitalize())
                 except discord.HTTPException as e:
                     bot.logger.error(f"HTTP error removing expired text mute: {e}")
-            except discord.NotFound:
+            else:
                 simplified_member = bot.registry.get(MemberState).active.get(
                     member_snowflake, None
                 )
@@ -73,8 +73,6 @@ async def clean_expired_text_mutes() -> int:
                         f"Unable to locate member {member_snowflake} in channel {channel.name} ({channel.id}) in guild {guild.name} ({guild_snowflake}) while cleaning up expired text-mute."
                     )
                     continue
-            except discord.HTTPException:
-                continue
             count += 1
             await database_factory.delete(
                 channel_snowflake=channel_snowflake,
@@ -113,8 +111,8 @@ async def clean_text_mute_overwrites() -> int:
                     f"Unable to locate channel {channel_snowflake} in guild {guild.name} ({guild_snowflake}) for removing overwrite."
                 )
                 continue
-            try:
-                member = await guild.fetch_member(member_snowflake)
+            member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
+            if member is not None:
                 try:
                     await channel.set_permissions(
                         target=member,
@@ -123,13 +121,15 @@ async def clean_text_mute_overwrites() -> int:
                     )
                 except discord.Forbidden as e:
                     bot.logger.error(str(e).capitalize())
-            except discord.NotFound:
-                bot.logger.debug(
-                    f"Unable to locate member {member_snowflake} in channel {channel.name} ({channel.id}) in guild {guild.name} ({guild_snowflake}) for removing overwrite."
+            else:
+                simplified_member = bot.registry.get(MemberState).active.get(
+                    member_snowflake, None
                 )
-                continue
-            except discord.HTTPException:
-                continue
+                if not simplified_member:
+                    bot.logger.debug(
+                        f"Unable to locate member {member_snowflake} in channel {channel.name} ({channel.id}) in guild {guild.name} ({guild_snowflake}) for removing overwrite."
+                    )
+                    continue
             count += 1
             await database_factory.update(
                 set_kwargs=set_kwargs, where_kwargs=where_kwargs

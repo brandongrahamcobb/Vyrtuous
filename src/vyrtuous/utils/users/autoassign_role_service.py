@@ -34,6 +34,8 @@ from vyrtuous.utils.tracking import stream_service
 MODEL = AutoAssignRole
 
 
+
+# TODO: Broken as of Dec 9, 2026 due to Guild Members intent removal
 async def toggle_autoassign_role(
     author_snowflake: int,
     group: PermissionGroup,
@@ -71,7 +73,13 @@ async def toggle_autoassign_role(
             singular=False,
         )
         for group_member in group_members:
-            member = guild.get_member(group_member.member_snowflake)
+            member = None
+            try:
+                member = await guild.fetch_member(group_member.member_snowflake)
+            except discord.NotFound:
+                continue
+            except discord.HTTPException:
+                continue
             if member is None:
                 simplified_member = bot.registry.get(MemberState).active.get(
                     group_member.member_snowflake, None
@@ -125,32 +133,35 @@ async def toggle_autoassign_role(
             role_snowflake=role_snowflake,
         )
         await autoassign_database_factory.create(autoassign_role)
-        for member in role.members:
-            await added_role_helper(
-                autoassign_role=autoassign_role,
-                guild_snowflake=role.guild.id,
-                member_snowflake=member.id,
-                role_snowflake=role_snowflake,
-            )
-            await stream_service.log(
-                author_snowflake=author_snowflake,
-                channel_snowflake=channel_snowflake if channel_snowflake else None,
-                display=True,
-                duration=DurationObject(number=0, prefix="", sign=1, unit=""),
-                identifier=group.alias,
-                is_channel_scope=is_channel_scope,
-                guild_snowflake=role.guild.id,
-                member_snowflake=member.id,
-                message_snowflake=None,
-                message_channel_snowflake=None,
-                reason="No reason provided.",
-                role_snowflake=role_snowflake,
-                target=None,
-            )
+
+        # TODO: Guild Members intent was disabled Dec 9 2026, these no longer work as intended
+        #
+        # for member in role.members:
+        #     await added_role_helper(
+        #         autoassign_role=autoassign_role,
+        #         guild_snowflake=role.guild.id,
+        #         member_snowflake=member.id,
+        #         role_snowflake=role_snowflake,
+        #     )
+        #     await stream_service.log(
+        #         author_snowflake=author_snowflake,
+        #         channel_snowflake=channel_snowflake if channel_snowflake else None,
+        #         display=True,
+        #         duration=DurationObject(number=0, prefix="", sign=1, unit=""),
+        #         identifier=group.alias,
+        #         is_channel_scope=is_channel_scope,
+        #         guild_snowflake=role.guild.id,
+        #         member_snowflake=member.id,
+        #         message_snowflake=None,
+        #         message_channel_snowflake=None,
+        #         reason="No reason provided.",
+        #         role_snowflake=role_snowflake,
+        #         target=None,
+        #     )
         pages = await enable(
             group=group,
             guild_snowflake=guild_snowflake,
-            members=role.members,
+            members=[], #role.members,
             role_snowflake=role_snowflake,
         )
     return pages

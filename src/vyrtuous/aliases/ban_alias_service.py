@@ -99,7 +99,7 @@ async def ban_by_message(
         role_snowflake=None,
         target=None,
     )
-    embed = build_ban_embed(
+    embed = await build_ban_embed(
         channel_snowflake=ctx.channel_snowflake,
         duration=ctx.duration,
         guild_snowflake=ctx.guild_snowflake,
@@ -126,8 +126,8 @@ async def enable(
     channel = guild.get_channel(channel_snowflake)
     if channel is None:
         raise ChannelNotFound(str(channel_snowflake))
-    member = guild.get_member(member_snowflake)
-    if member:
+    member = await bot.registry.get(MemberState).get_or_fetch_and_cache(guild=guild, member_snowflake=member_snowflake)
+    if member is not None:
         await channel.set_permissions(
             member,
             view_channel=False,
@@ -160,7 +160,7 @@ async def enable(
     return is_channel_scope
 
 
-def build_ban_embed(
+async def build_ban_embed(
     channel_snowflake: int,
     duration: DurationObject,
     guild_snowflake: int,
@@ -175,8 +175,8 @@ def build_ban_embed(
     channel = guild.get_channel(channel_snowflake)
     if channel is None:
         raise ChannelNotFound(str(channel_snowflake))
-    member = guild.get_member(member_snowflake)
-    if member:
+    member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
+    if member is not None:
         display_name = member.display_name
         member_str = member.mention
     else:

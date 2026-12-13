@@ -117,7 +117,7 @@ class InfractionModal(discord.ui.Modal):
                     member_snowflake=self.__member_snowflake,
                     reason=reason,
                 )
-                embed = ban_alias_service.build_ban_embed(
+                embed = await ban_alias_service.build_ban_embed(
                     channel_snowflake=self.__channel_snowflake,
                     duration=self.__duration,
                     guild_snowflake=self.__guild_snowflake,
@@ -138,7 +138,7 @@ class InfractionModal(discord.ui.Modal):
                     member_snowflake=self.__member_snowflake,
                     reason=reason,
                 )
-                embed = flag_alias_service.build_flag_embed(
+                embed = await flag_alias_service.build_flag_embed(
                     channel_snowflake=self.__channel_snowflake,
                     guild_snowflake=self.__guild_snowflake,
                     member_snowflake=self.__member_snowflake,
@@ -165,7 +165,7 @@ class InfractionModal(discord.ui.Modal):
                     member_snowflake=self.__member_snowflake,
                     reason=reason,
                 )
-                embed = text_mute_alias_service.build_text_mute_embed(
+                embed = await text_mute_alias_service.build_text_mute_embed(
                     channel_snowflake=self.__channel_snowflake,
                     duration=self.__duration,
                     guild_snowflake=self.__guild_snowflake,
@@ -200,7 +200,7 @@ class InfractionModal(discord.ui.Modal):
                     member_snowflake=self.__member_snowflake,
                     reason=reason,
                 )
-                embed = voice_mute_alias_service.build_voice_mute_embed(
+                embed = await voice_mute_alias_service.build_voice_mute_embed(
                     channel_snowflake=self.__channel_snowflake,
                     duration=self.__duration,
                     guild_snowflake=self.__guild_snowflake,

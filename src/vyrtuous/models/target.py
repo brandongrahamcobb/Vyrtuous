@@ -88,13 +88,9 @@ class Converter(commands.Converter):
                 (discord.VoiceChannel, discord.StageChannel, discord.TextChannel),
             ):
                 return self.target_cls(channel)
-            try:
-                member = await g.fetch_member(id)
+            member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=g, member_snowflake=id)
+            if member:
                 return self.target_cls(member)
-            except discord.NotFound:
-                pass
-            except discord.HTTPException:
-                pass
         guild = ctx.guild
         if isinstance(guild, discord.Guild):
             role = guild.get_role(id)
@@ -139,13 +135,9 @@ class Transformer(app_commands.Transformer):
                 (discord.VoiceChannel, discord.StageChannel, discord.TextChannel),
             ):
                 return self.target_cls(channel)
-            try:
-                member = await g.fetch_member(id)
+            member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=g, member_snowflake=id)
+            if member:
                 return self.target_cls(member)
-            except discord.NotFound:
-                pass
-            except discord.HTTPException:
-                pass
         guild = interaction.guild
         if isinstance(guild, discord.Guild):
             role = guild.get_role(id)

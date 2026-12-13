@@ -107,6 +107,31 @@ async def build_pages(guild_snowflake: int, obj) -> str | list[discord.Embed]:
         )
     )
 
+    if isinstance(obj, discord.Guild):
+        ban_n = sum(
+            len(member_data.get("bans", {}))
+            for guild_data in processed_dictionary.data.values()
+            for member_data in guild_data.get("members", {}).values()
+        )
+        embed = discord.Embed(
+            title=title,
+            description=f"**Total active bans:** {ban_n}",
+            color=discord.Color.blue(),
+        )
+        return [embed] if ban_n else "No active bans found."
+    elif isinstance(obj, discord.abc.GuildChannel):
+        ban_n = sum(
+            obj.id in member_data.get("bans", {})
+            for guild_data in processed_dictionary.data.values()
+            for member_data in guild_data.get("members", {}).values()
+        )
+        embed = discord.Embed(
+            title=title,
+            description=f"**Total active bans:** {ban_n}",
+            color=discord.Color.blue(),
+        )
+        return [embed] if ban_n else "No active bans found."
+
     for guild_snowflake, guild_data in processed_dictionary.data.items():
         ban_n = 0
         field_count = 0

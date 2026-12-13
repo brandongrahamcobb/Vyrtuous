@@ -220,7 +220,7 @@ class ComboModal(discord.ui.Modal):
             role_snowflake=None,
             target=target,
         )
-        embed = build_combo_embed(
+        embed = await build_combo_embed(
             channel_snowflake=self.__channel_snowflake,
             duration=self.__duration,
             flag_enabled=self.__flag_enabled,
@@ -243,7 +243,7 @@ class ComboModal(discord.ui.Modal):
         await self.__tick.end(error=str(error), ephemeral=True)
 
 
-def build_combo_embed(
+async def build_combo_embed(
     channel_snowflake: int,
     duration: DurationObject,
     flag_enabled: bool,
@@ -271,8 +271,8 @@ def build_combo_embed(
     channel = guild.get_channel(channel_snowflake)
     if channel is None:
         raise ChannelNotFound(str(channel_snowflake))
-    member = guild.get_member(member_snowflake)
-    if member:
+    member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
+    if member is not None:
         display_name = member.display_name
         member_str = member.mention
     else:

@@ -89,15 +89,13 @@ class StreamEmbed(discord.Embed):
         return self
 
     def set_executor(
-        self, *, author_snowflake: int, guild_snowflake: int, highest_role: str
+        self, *, author: discord.Member, guild_snowflake: int, highest_role: str
     ) -> Self:
         bot: DiscordBot = DiscordBot.get_instance()
         guild = bot.get_guild(guild_snowflake)
         if guild is None:
             raise GuildNotFound(str(guild_snowflake))
-        author = guild.get_member(author_snowflake)
-        if author is None:
-            raise MemberNotFound(str(author_snowflake))
+        self.set_tn(url=author.display_avatar.url)
         fields = []
         if author:
             fields.append(f"**Executor:** {author.display_name} (@{author.name})")
@@ -115,7 +113,7 @@ class StreamEmbed(discord.Embed):
         *,
         guild_snowflake: int,
         target: str | None,
-        target_snowflake: int,
+        target_member_or_active_member_snowflake: discord.Member | int,
         highest_role: str,
     ) -> Self:
         fields = []
@@ -125,8 +123,8 @@ class StreamEmbed(discord.Embed):
         guild = bot.get_guild(guild_snowflake)
         if guild is None:
             raise GuildNotFound(str(guild_snowflake))
-        member = guild.get_member(target_snowflake)
-        if member is None:
+        if isinstance(target_member_or_active_member_snowflake, int):
+            target_snowflake = target_member_or_active_member_snowflake 
             simplified_member = bot.registry.get(MemberState).active.get(
                 target_snowflake, None
             )
@@ -135,7 +133,8 @@ class StreamEmbed(discord.Embed):
                 fields.append(f"**User ID:** `{target_snowflake}`")
             else:
                 raise MemberNotFound(str(target_snowflake))
-        else:
+        elif isinstance(target_member_or_active_member_snowflake, discord.Member):
+            member = target_member_or_active_member_snowflake
             fields.append(f"**Display Name:** {member.display_name}")
             fields.append(f"**Username:** @{member.name}")
             fields.append(f"**User ID:** `{member.id}`")
@@ -237,7 +236,7 @@ class StreamEmbed(discord.Embed):
         return self
 
     def set_description(
-        self, *, channel_snowflake: int, guild_snowflake: int, target_snowflake: int
+        self, *, channel_snowflake: int, guild_snowflake: int, target_member_or_active_member_snowflake: discord.Member | int,
     ) -> Self:
         bot: DiscordBot = DiscordBot.get_instance()
         guild = bot.get_guild(guild_snowflake)
@@ -248,8 +247,8 @@ class StreamEmbed(discord.Embed):
             channel, (discord.TextChannel, discord.VoiceChannel, discord.StageChannel)
         ):
             raise ChannelNotFound(str(channel_snowflake))
-        member = guild.get_member(target_snowflake)
-        if member is None:
+        if isinstance(target_member_or_active_member_snowflake, int):
+            target_snowflake = target_member_or_active_member_snowflake
             simplified_member = bot.registry.get(MemberState).active.get(
                 target_snowflake, None
             )
@@ -260,8 +259,8 @@ class StreamEmbed(discord.Embed):
                 )
             else:
                 raise MemberNotFound(str(target_snowflake))
-
-        else:
+        elif isinstance(target_member_or_active_member_snowflake, discord.Member):
+            member = target_member_or_active_member_snowflake
             self.description = (
                 f"**Target:** {member.mention} moderated in {channel.mention}"
             )

@@ -28,7 +28,7 @@ from vyrtuous.cache.registry import MemberState, PermissionState
 from vyrtuous.db.database_factory import DatabaseFactory
 from vyrtuous.db.permission_entry import PermissionEntry
 from vyrtuous.permissions import permission_service
-from vyrtuous.utils.errors.error import CheckFailure
+from vyrtuous.utils.errors.error import CheckFailure, MemberNotFound
 from vyrtuous.utils.messaging import emojis
 from vyrtuous.utils.messaging.snowflake_context import SnowflakeContext
 from vyrtuous.utils.messaging.tick import Tick
@@ -467,7 +467,7 @@ class RevokeView(discord.ui.View):
             )
         await self.__tick.end(success=embed)
 
-    def build_revoke_embed(
+    async def build_revoke_embed(
         self,
         group: PermissionGroup,
         member_snowflake: int,
@@ -476,10 +476,23 @@ class RevokeView(discord.ui.View):
     ) -> discord.Embed:
         bot: DiscordBot = DiscordBot.get_instance()
         description = ""
-        author = bot.get_user(self.__author_snowflake)
-        if author:
+        try:
+            author = await bot.fetch_user(self.__author_snowflake)
+        except discord.NotFound:
+            raise MemberNotFound(str(member_snowflake))
+        except discord.HTTPException:
+            raise
+        if author is not None:
             description += f"**Author:** {author.mention}\n"
-        member = bot.get_user(member_snowflake)
+        member = None
+        try:
+            member = await bot.fetch_user(member_snowflake)
+        except discord.NotFound:
+            raise MemberNotFound(str(member_snowflake))
+        except discord.HTTPException:
+            raise
+        display_name = None
+        member_str = None
         if member:
             display_name = member.display_name
             member_str = member.mention

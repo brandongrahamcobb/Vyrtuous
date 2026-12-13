@@ -332,6 +332,7 @@ async def test_mute_app_command(
                 view = InfractionView(
                     author_snowflake=author.id,
                     ctx=ctx,
+                    duration=
                     interaction=inx,
                     model=VoiceMute,
                     tick=tick,

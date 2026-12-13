@@ -358,9 +358,6 @@ async def alert_mute(
     channel = guild.get_channel(channel_snowflake)
     if channel is None:
         return
-    member = guild.get_member(member_snowflake)
-    if member is None:
-        return
     database_factory: DatabaseFactory = DatabaseFactory(MODEL)
     voice_mute = await database_factory.select(
         channel_snowflake=channel_snowflake,
@@ -375,14 +372,16 @@ async def alert_mute(
         timeout=900.0,
     ):
         if isinstance(channel, discord.channel.VocalGuildChannel):
-            duration_builder = DurationBuilder()
-            embed = discord.Embed(
-                title=f"\u274c {member.display_name} must be unmuted via /mute.",
-                description=f"**Expires:** {duration_builder.from_timestamp(voice_mute.expires_in).to_unix_ts()}\n**Reason:** {voice_mute.reason}",
-                color=discord.Color.red(),
-            )
-            embed.set_thumbnail(url=member.display_avatar.url)
-            await channel.send(embed=embed)
+            member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
+            if member:
+                duration_builder = DurationBuilder()
+                embed = discord.Embed(
+                    title=f"\u274c {member.display_name} must be unmuted via /mute.",
+                    description=f"**Expires:** {duration_builder.from_timestamp(voice_mute.expires_in).to_unix_ts()}\n**Reason:** {voice_mute.reason}",
+                    color=discord.Color.red(),
+                )
+                embed.set_thumbnail(url=member.display_avatar.url)
+                await channel.send(embed=embed)
     bot.registry.get(ChannelState).record(
         channel_snowflake=channel_snowflake,
         guild_snowflake=guild_snowflake,

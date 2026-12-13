@@ -22,7 +22,7 @@ import discord
 from vyrtuous.aliases import role_alias_service, unrole_alias_service
 from vyrtuous.bot.discord_bot import DiscordBot
 from vyrtuous.cache.permissions import PermissionScope
-from vyrtuous.cache.registry import PermissionState
+from vyrtuous.cache.registry import MemberState, PermissionState
 from vyrtuous.db.database_factory import DatabaseFactory
 from vyrtuous.db.role import Role
 from vyrtuous.models.duration import DurationObject
@@ -246,7 +246,7 @@ class RoleView(discord.ui.View):
         guild = bot.get_guild(self.__guild_snowflake)
         if guild is None:
             raise GuildNotFound(str(self.__guild_snowflake))
-        member = guild.get_member(self.__ctx.member_snowflake)
+        member = await bot.registry.get(MemberState).get_or_fetch_and_cache(guild=guild, member_snowflake=self.__ctx.member_snowflake)
         if member is None:
             raise MemberNotFound(str(self.__ctx.member_snowflake))
         role = guild.get_role(self.__role_snowflake)

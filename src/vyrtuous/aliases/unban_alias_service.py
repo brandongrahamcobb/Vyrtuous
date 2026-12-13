@@ -109,11 +109,12 @@ async def unban_by_message(
         role_snowflake=None,
         target=None,
     )
-    return build_unban_embed(
+    embed = await build_unban_embed(
         channel_snowflake=ctx.channel_snowflake,
         guild_snowflake=ctx.guild_snowflake,
         member_snowflake=ctx.member_snowflake,
     )
+    return embed
 
 
 async def disable(
@@ -127,8 +128,8 @@ async def disable(
     channel = guild.get_channel(channel_snowflake)
     if channel is None:
         raise ChannelNotFound(str(channel_snowflake))
-    member = guild.get_member(member_snowflake)
-    if member:
+    member = await bot.registry.get(MemberState).get_or_fetch_and_cache(guild=guild, member_snowflake=member_snowflake)
+    if member is not None:
         await channel.set_permissions(member, view_channel=None, reason=reason)
     else:
         simplified_member = bot.registry.get(MemberState).active.get(member_snowflake)
@@ -137,7 +138,7 @@ async def disable(
     return is_channel_scope
 
 
-def build_unban_embed(
+async def build_unban_embed(
     channel_snowflake: int,
     guild_snowflake: int,
     member_snowflake: int,
@@ -149,8 +150,8 @@ def build_unban_embed(
     channel = guild.get_channel(channel_snowflake)
     if channel is None:
         raise ChannelNotFound(str(channel_snowflake))
-    member = guild.get_member(member_snowflake)
-    if member:
+    member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
+    if member is not None:
         display_name = member.display_name
         member_str = member.mention
     else:
@@ -181,8 +182,8 @@ async def build_blacklisted_block_embed(
     channel = guild.get_channel(channel_snowflake)
     if channel is None:
         raise ChannelNotFound(str(channel_snowflake))
-    member = guild.get_member(member_snowflake)
-    if member:
+    member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
+    if member is not None:
         display_name = member.display_name
         member_str = member.mention
     else:

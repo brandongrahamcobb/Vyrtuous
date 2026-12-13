@@ -364,15 +364,24 @@ class GrantView(discord.ui.View):
         bot: DiscordBot = DiscordBot.get_instance()
         database_factory: DatabaseFactory = DatabaseFactory(MODEL)
         permission_state: PermissionState = bot.registry.get(PermissionState)
-        member = bot.get_user(self.__member_snowflake)
+        member = None
+        try:
+            member = await bot.fetch_user(self.__member_snowflake)
+        except discord.NotFound:
+            raise MemberNotFound(str(self.__member_snowflake))
+        except discord.HTTPException:
+            raise
+        display_name = None
+        member_str = None
         if member:
+            display_name = member.display_name
             member_str = member.mention
         else:
             simplified_member = bot.registry.get(MemberState).active.get(
                 self.__member_snowflake
             )
             if not simplified_member:
-                raise MemberNotFound(str(self.__member_snowflake))
+                raise commands.MemberNotFound(str(self.__member_snowflake))
             display_name = simplified_member[0]
             member_str = display_name
         if self.__selected_group and self.__selected_channel and self.__selected_guild:
@@ -467,7 +476,7 @@ class GrantView(discord.ui.View):
         await database_factory.create(entry)
         await self.__tick.end(success=embed)
 
-    def build_grant_embed(
+    async def build_grant_embed(
         self,
         group: PermissionGroup,
         member_snowflake: int,
@@ -476,10 +485,24 @@ class GrantView(discord.ui.View):
     ) -> discord.Embed:
         bot: DiscordBot = DiscordBot.get_instance()
         description = ""
-        author = bot.get_user(self.__author_snowflake)
-        if author:
+        author = None
+        try:
+            author = await bot.fetch_user(self.__author_snowflake)
+        except discord.NotFound:
+            raise MemberNotFound(str(member_snowflake))
+        except discord.HTTPException:
+            raise
+        if author is not None:
             description += f"**Author:** {author.mention}\n"
-        member = bot.get_user(member_snowflake)
+        member = None
+        try:
+            member = await bot.fetch_user(member_snowflake)
+        except discord.NotFound:
+            raise MemberNotFound(str(member_snowflake))
+        except discord.HTTPException:
+            raise
+        display_name = None
+        member_str = None
         if member:
             display_name = member.display_name
             member_str = member.mention

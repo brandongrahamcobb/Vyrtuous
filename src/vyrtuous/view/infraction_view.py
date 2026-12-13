@@ -538,7 +538,7 @@ class InfractionView(discord.ui.View):
                             member_snowflake=self.__ctx.member_snowflake,
                             reason="Unban",
                         )
-                        embed = unban_alias_service.build_unban_embed(
+                        embed = await unban_alias_service.build_unban_embed(
                             channel_snowflake=self.__channel_snowflake,
                             guild_snowflake=self.__guild_snowflake,
                             member_snowflake=self.__ctx.member_snowflake,
@@ -552,7 +552,7 @@ class InfractionView(discord.ui.View):
                             guild_snowflake=self.__guild_snowflake,
                             member_snowflake=self.__ctx.member_snowflake,
                         )
-                        embed = unflag_alias_service.build_unflag_embed(
+                        embed = await unflag_alias_service.build_unflag_embed(
                             channel_snowflake=self.__channel_snowflake,
                             guild_snowflake=self.__guild_snowflake,
                             member_snowflake=self.__ctx.member_snowflake,
@@ -567,7 +567,7 @@ class InfractionView(discord.ui.View):
                             member_snowflake=self.__ctx.member_snowflake,
                             reason="Untmute",
                         )
-                        embed = untext_mute_alias_service.build_untext_mute_embed(
+                        embed = await untext_mute_alias_service.build_untext_mute_embed(
                             channel_snowflake=self.__channel_snowflake,
                             guild_snowflake=self.__guild_snowflake,
                             member_snowflake=self.__ctx.member_snowflake,
@@ -584,7 +584,7 @@ class InfractionView(discord.ui.View):
                                 member_snowflake=self.__ctx.member_snowflake,
                                 reason="Unvmute",
                             )
-                            embed = unvoice_mute_alias_service.build_unvoice_mute_embed(
+                            embed = await unvoice_mute_alias_service.build_unvoice_mute_embed(
                                 channel_snowflake=self.__channel_snowflake,
                                 guild_snowflake=self.__guild_snowflake,
                                 member_snowflake=self.__ctx.member_snowflake,

@@ -66,8 +66,8 @@ async def clean_expired_automutes() -> int:
             for automute in automutes:
                 member_snowflake = automute.member_snowflake
                 try:
-                    member = await guild.fetch_member(member_snowflake)
-                    if member in channel.members:
+                    member = await bot.registry.get(MemberState).get_or_fetch_and_cache(guild=guild, member_snowflake=member_snowflake)
+                    if member is not None and member in channel.members:
                         try:
                             await member.edit(mute=False, reason="Undoing automute")
                         except discord.Forbidden:

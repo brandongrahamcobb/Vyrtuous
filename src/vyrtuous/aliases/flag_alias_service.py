@@ -78,7 +78,7 @@ async def flag_by_message(
         reason=ctx.reason,
     )
     await database_factory.create(flag)
-    embed = build_flag_embed(
+    embed = await build_flag_embed(
         channel_snowflake=ctx.channel_snowflake,
         guild_snowflake=ctx.guild_snowflake,
         member_snowflake=ctx.member_snowflake,
@@ -97,18 +97,18 @@ async def enable(
         raise GuildNotFound(str(guild_snowflake))
     if guild.me.id == member_snowflake:
         raise TargetIsBot
-    member = guild.get_member(member_snowflake)
-    if member is None:
-        simplified_member = bot.registry.get(MemberState).active.get(member_snowflake)
-        if not simplified_member:
-            raise MemberNotFound(str(member_snowflake))
-    if member:
+    member = await bot.registry.get(MemberState).get_or_fetch_and_cache(guild=guild, member_snowflake=member_snowflake)
+    if member is not None:
         if (
             member.voice
             and member.voice.channel
             and member.voice.channel.id == channel_snowflake
         ):
             is_channel_scope = True
+    else:
+        simplified_member = bot.registry.get(MemberState).active.get(member_snowflake)
+        if not simplified_member:
+            raise MemberNotFound(str(member_snowflake))
     original_set = bot.registry.get(MemberState).flagged
     original_set[guild_snowflake].setdefault(
         member_snowflake, {}
@@ -116,7 +116,7 @@ async def enable(
     return is_channel_scope
 
 
-def build_flag_embed(
+async def build_flag_embed(
     channel_snowflake: int,
     guild_snowflake: int,
     member_snowflake: int,
@@ -129,8 +129,8 @@ def build_flag_embed(
     channel = guild.get_channel(channel_snowflake)
     if channel is None:
         raise ChannelNotFound(str(channel_snowflake))
-    member = guild.get_member(member_snowflake)
-    if member:
+    member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
+    if member is not None:
         display_name = member.display_name
         member_str = member.mention
     else:

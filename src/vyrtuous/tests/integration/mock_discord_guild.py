@@ -18,6 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 import discord
+from unittest.mock import Mock
 
 from vyrtuous.tests.integration.mock_discord_bot import MockBot
 from vyrtuous.tests.integration.mock_discord_state import MockState
@@ -86,6 +87,12 @@ class MockGuild(discord.Guild):
 
     def get_member(self, member_snowflake):
         return self._members.get(member_snowflake, None)
+
+    async def fetch_member(self, user_id: int, /) -> discord.Member:
+        member = self._members.get(user_id)
+        if member is None:
+            raise discord.NotFound(response=Mock(status=404, reason='Not Found'), message='Unknown Member')
+        return member
 
     def get_role(self, role_snowflake):
         return self._roles.get(role_snowflake, None)

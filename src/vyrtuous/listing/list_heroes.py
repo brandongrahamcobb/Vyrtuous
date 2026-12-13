@@ -70,6 +70,18 @@ async def build_pages(guild_snowflake: int, obj) -> str | list[discord.Embed]:
         )
     )
 
+    if isinstance(obj, (discord.Guild, discord.abc.GuildChannel)):
+        hero_n = sum(
+            len(guild_data.get("members", {}))
+            for guild_data in processed_dictionary.data.values()
+        )
+        embed = discord.Embed(
+            title=title,
+            description=f"**Total active heroes:** {hero_n}",
+            color=discord.Color.blue(),
+        )
+        return [embed] if hero_n else "No heroes found."
+
     for guild_snowflake, guild_data in processed_dictionary.data.items():
         hero_n = 0
         field_count = 0

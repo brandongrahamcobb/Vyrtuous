@@ -36,7 +36,7 @@ async def toggle_server_mute(
     guild = bot.get_guild(guild_snowflake)
     if guild is None:
         raise GuildNotFound(str(guild_snowflake))
-    member = guild.get_member(member_snowflake)
+    member = await bot.registry.get(MemberState).get_or_fetch_and_cache(guild=guild, member_snowflake=member_snowflake)
     if member is None:
         simplified_member = bot.registry.get(MemberState).active.get(
             member_snowflake, None

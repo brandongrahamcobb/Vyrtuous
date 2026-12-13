@@ -18,6 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 import discord
+from discord.ext.commands import MemberNotFound
 
 from vyrtuous.bot.discord_bot import DiscordBot
 from vyrtuous.cache.hero import Hero
@@ -46,7 +47,9 @@ async def unrestrict(guild_snowflake: int, member_snowflake: int) -> None:
     guild = bot.get_guild(guild_snowflake)
     if not guild:
         raise GuildNotFound(str(guild_snowflake))
-    member = guild.get_member(member_snowflake)
+    member = await bot.registry.get(MemberState).get_or_fetch_and_cache(guild=guild, member_snowflake=member_snowflake)
+    if member is None:
+        raise MemberNotFound(str(member_snowflake))
     for model in INFRACTION_MODELS:
         database_factory: DatabaseFactory = DatabaseFactory(model)
         objects = await database_factory.select(

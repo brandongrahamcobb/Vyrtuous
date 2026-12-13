@@ -29,12 +29,12 @@ from vyrtuous.utils.errors.error import GuildNotFound, MemberNotFound, RoleNotFo
 MODEL = Vegan
 
 
-def is_vegan(guild_snowflake: int, member_snowflake: int) -> bool:
+async def is_vegan(guild_snowflake: int, member_snowflake: int) -> bool:
     bot: DiscordBot = DiscordBot.get_instance()
     guild = bot.get_guild(guild_snowflake)
     if guild is None:
         raise GuildNotFound(str(guild_snowflake))
-    member = guild.get_member(member_snowflake)
+    member = await bot.registry.get(MemberState).get_or_fetch_and_cache(guild=guild, member_snowflake=member_snowflake)
     if member is None:
         raise MemberNotFound(str(member_snowflake))
     for role in member.roles:
@@ -97,19 +97,16 @@ async def build_vegan_embed(
     guild = bot.get_guild(guild_snowflake)
     if guild is None:
         raise GuildNotFound(str(guild_snowflake))
-    member = guild.get_member(member_snowflake)
-    if member:
+    member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
+    if member is not None:
         display_name = member.display_name
         member_str = member.mention
     else:
-        simplified_member = bot.registry.get(MemberState).active.get(
-            member_snowflake, None
-        )
-        if simplified_member:
-            display_name = simplified_member[0]
-            member_str = display_name
-        else:
+        simplified_member = bot.registry.get(MemberState).active.get(member_snowflake)
+        if not simplified_member:
             raise MemberNotFound(str(member_snowflake))
+        display_name = simplified_member[0]
+        member_str = display_name
     embed = discord.Embed(
         title=f"\U0001f525\U0001f525 {display_name} "
         f"is going Vegan!!!\U0001f525\U0001f525",
@@ -126,19 +123,16 @@ async def build_not_recent_vegan_embed(guild_snowflake: int, member_snowflake: i
     guild = bot.get_guild(guild_snowflake)
     if guild is None:
         raise GuildNotFound(str(guild_snowflake))
-    member = guild.get_member(member_snowflake)
-    if member:
+    member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
+    if member is not None:
         display_name = member.display_name
         member_str = member.mention
     else:
-        simplified_member = bot.registry.get(MemberState).active.get(
-            member_snowflake, None
-        )
-        if simplified_member:
-            display_name = simplified_member[0]
-            member_str = display_name
-        else:
+        simplified_member = bot.registry.get(MemberState).active.get(member_snowflake)
+        if not simplified_member:
             raise MemberNotFound(str(member_snowflake))
+        display_name = simplified_member[0]
+        member_str = display_name
     embed = discord.Embed(
         title=f"{display_name} is no longer a recent Vegan",
         description=(f"**User:** {member_str}\n"),

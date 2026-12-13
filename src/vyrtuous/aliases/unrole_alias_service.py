@@ -55,14 +55,8 @@ async def disable(
     role = guild.get_role(role_snowflake)
     if role is None:
         raise RoleNotFound(str(role_snowflake))
-    member = guild.get_member(member_snowflake)
-    if member is None:
-        simplified_member = bot.registry.get(MemberState).active.get(
-            member_snowflake, None
-        )
-        if simplified_member is None:
-            raise MemberNotFound(str(member_snowflake))
-    else:
+    member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
+    if member is not None:
         if (
             member.voice
             and member.voice.channel
@@ -73,10 +67,14 @@ async def disable(
             await member.remove_roles(role, reason=reason)
         except discord.Forbidden:
             raise
+    else:
+        simplified_member = bot.registry.get(MemberState).active.get(member_snowflake)
+        if not simplified_member:
+            raise MemberNotFound(str(member_snowflake))
     return is_channel_scope
 
 
-def build_unrole_embed(
+async def build_unrole_embed(
     guild_snowflake: int,
     member_snowflake: int,
     role_snowflake: int,
@@ -88,19 +86,16 @@ def build_unrole_embed(
     role = guild.get_role(role_snowflake)
     if role is None:
         raise RoleNotFound(str(role_snowflake))
-    member = guild.get_member(member_snowflake)
-    if member:
+    member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
+    if member is not None:
         display_name = member.display_name
         member_str = member.mention
     else:
-        simplified_member = bot.registry.get(MemberState).active.get(
-            member_snowflake, None
-        )
-        if simplified_member is None:
+        simplified_member = bot.registry.get(MemberState).active.get(member_snowflake)
+        if not simplified_member:
             raise MemberNotFound(str(member_snowflake))
-        else:
-            display_name = simplified_member[0]
-            member_str = display_name
+        display_name = simplified_member[0]
+        member_str = display_name
     embed = discord.Embed(
         title=f"{emojis.get_random_emoji()} {display_name}'s role has been revoked",
         description=(f"**User:** {member_str}\n" f"**Role:** {role.mention}"),
@@ -135,7 +130,7 @@ async def unrole_by_message(
         role_snowflake=ctx.role_snowflake,
         target=None,
     )
-    embed = build_unrole_embed(
+    embed = await build_unrole_embed(
         guild_snowflake=ctx.guild_snowflake,
         member_snowflake=ctx.member_snowflake,
         role_snowflake=ctx.role_snowflake,

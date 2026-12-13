@@ -493,7 +493,7 @@ class UserManagementAppCommands(commands.Cog):
         #     )
         # else:
         #     channel_snowflake = interaction.channel.id
-        if not vegan_service.is_vegan(
+        if not await vegan_service.is_vegan(
             guild_snowflake=guild_snowflake, member_snowflake=interaction.user.id
         ):
             return await tick.end(

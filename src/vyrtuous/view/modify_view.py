@@ -99,13 +99,6 @@ class ModifyView(discord.ui.View):
         guild = bot.get_guild(self.__ctx.guild_snowflake)
         if guild is None:
             raise GuildNotFound(str(self.__ctx.guild_snowflake))
-        member = guild.get_member(self.__ctx.member_snowflake)
-        if member is None:
-            simplified_member = bot.registry.get(MemberState).active.get(
-                self.__ctx.member_snowflake, None
-            )
-            if simplified_member is None:
-                raise MemberNotFound(str(self.__ctx.member_snowflake))
         for guild in bot.guilds:
             for permission, model in PERMISSIONS.items():
                 try:

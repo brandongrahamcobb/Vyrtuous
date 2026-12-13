@@ -857,63 +857,65 @@ class InfoAppCommands(commands.Cog):
         )
         return await tick.end(success=pages)
 
-    @metadata(permission="command.info.members")
-    @app_commands.command(name="members", description="List role members.")
-    @app_commands.describe(
-        role="Specify a role ID/mention."
-    )
-    async def list_role_members_app_command(
-        self,
-        interaction: discord.Interaction,
-        role: app_commands.Transform[TargetObject, AppTarget],
-    ) -> discord.Message:
-        tick = Tick(bot=self.__bot, interaction=interaction)
-        bot: DiscordBot = DiscordBot.get_instance()
-        permission_state: PermissionState = bot.registry.get(PermissionState)
-        # if interaction.channel is None:
-        #     return await tick.end(
-        #         warning="This command must be used in a server channel.", ephemeral=True
-        #     )
-        # else:
-        #     channel_snowflake = interaction.channel.id
-        if isinstance(role.target, discord.Role):
-            role_name = role.target.name
-            color = (
-                role.target.color
-                if role.target.color.value
-                else discord.Color.blurple()
-            )
-            members = role.target.members
-        else:
-            return await tick.end(warning="This command must target a valid role.", ephemeral=True)
-        await tick.defer()
-        await permission_service.has_permissions_at_all(
-            permission_state=permission_state,
-            member_snowflake=interaction.user.id,
-            requested=["command.info.members", "command.info.scope.role", "command.info.scope.guild"],
-        )
-        embeds = []
-        chunk_size = 12
-        for index in range(0, len(members), chunk_size):
-            chunk = members[index : index + chunk_size]
-            description = "\n".join(
-                f"{position + 1}. {member.mention}"
-                for position, member in enumerate(chunk, start=index)
-            )
-            embed = discord.Embed(
-                title=f"{role_name} Members",
-                description=description or "No members found.",
-                color=color,
-            )
-            embeds.append(embed)
-        if not embeds:
-            embed = discord.Embed(
-                title=f"{role_name} Members",
-                description="No members found.",
-                color=color,
-            )
-            embeds.append(embed)
-        return await tick.end(success=embeds)
+    # TODO: Guild Members intent was disabled Dec 9 2026, these no longer work as intended
+    #
+    # @metadata(permission="command.info.members")
+    # @app_commands.command(name="members", description="List role members.")
+    # @app_commands.describe(
+    #     role="Specify a role ID/mention."
+    # )
+    # async def list_role_members_app_command(
+    #     self,
+    #     interaction: discord.Interaction,
+    #     role: app_commands.Transform[TargetObject, AppTarget],
+    # ) -> discord.Message:
+    #     tick = Tick(bot=self.__bot, interaction=interaction)
+    #     bot: DiscordBot = DiscordBot.get_instance()
+    #     permission_state: PermissionState = bot.registry.get(PermissionState)
+    #     # if interaction.channel is None:
+    #     #     return await tick.end(
+    #     #         warning="This command must be used in a server channel.", ephemeral=True
+    #     #     )
+    #     # else:
+    #     #     channel_snowflake = interaction.channel.id
+    #     if isinstance(role.target, discord.Role):
+    #         role_name = role.target.name
+    #         color = (
+    #             role.target.color
+    #             if role.target.color.value
+    #             else discord.Color.blurple()
+    #         )
+    #         members = role.target.members
+    #     else:
+    #         return await tick.end(warning="This command must target a valid role.", ephemeral=True)
+    #     await tick.defer()
+    #     await permission_service.has_permissions_at_all(
+    #         permission_state=permission_state,
+    #         member_snowflake=interaction.user.id,
+    #         requested=["command.info.members", "command.info.scope.role", "command.info.scope.guild"],
+    #     )
+    #     embeds = []
+    #     chunk_size = 12
+    #     for index in range(0, len(members), chunk_size):
+    #         chunk = members[index : index + chunk_size]
+    #         description = "\n".join(
+    #             f"{position + 1}. {member.mention}"
+    #             for position, member in enumerate(chunk, start=index)
+    #         )
+    #         embed = discord.Embed(
+    #             title=f"{role_name} Members",
+    #             description=description or "No members found.",
+    #             color=color,
+    #         )
+    #         embeds.append(embed)
+    #     if not embeds:
+    #         embed = discord.Embed(
+    #             title=f"{role_name} Members",
+    #             description="No members found.",
+    #             color=color,
+    #         )
+    #         embeds.append(embed)
+    #     return await tick.end(success=embeds)
 
 
 
@@ -1669,7 +1671,7 @@ class InfoAppCommands(commands.Cog):
            obj = interaction.guild
         else:
             obj = target.target if target.target != "all" else interaction.guild
-        if not vegan_service.is_vegan(
+        if not await vegan_service.is_vegan(
             guild_snowflake=guild_snowflake, member_snowflake=interaction.user.id
         ):
             return await tick.end(

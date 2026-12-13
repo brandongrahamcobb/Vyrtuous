@@ -80,7 +80,7 @@ class GenericEventListeners(commands.Cog):
             channel=message.channel, member=message.author
         )
         await text_mute_service.is_text_muted_then_mute_and_reset_cooldown(
-            channel=message.channel, member=message.author
+            channel=message.channel, message=message, member=message.author
         )
         if not message.content.startswith(self.__bot.config["discord_command_prefix"]):
             return None

@@ -51,8 +51,8 @@ async def clean_expired_bans() -> int:
                     f"Unable to locate channel {channel_snowflake} in guild {guild.name} ({guild_snowflake} while cleaning up expired ban."
                 )
                 continue
-            try:
-                member = await guild.fetch_member(member_snowflake)
+            member = await bot.registry.get(MemberState).get_or_fetch_and_cache(guild=guild, member_snowflake=member_snowflake)
+            if member is not None:
                 try:
                     await channel.set_permissions(
                         member, view_channel=None, reason="Cleaning up expired ban."
@@ -61,7 +61,7 @@ async def clean_expired_bans() -> int:
                     bot.logger.error(str(e).capitalize())
                 except discord.HTTPException as e:
                     bot.logger.error(f"HTTP error removing expired ban: {e}")
-            except discord.NotFound:
+            else:
                 simplified_member = bot.registry.get(MemberState).active.get(
                     member_snowflake, None
                 )
@@ -70,8 +70,6 @@ async def clean_expired_bans() -> int:
                         f"Unable to locate member {member_snowflake} in channel {channel.name} ({channel.id}) in guild {guild.name} ({guild_snowflake}) while cleaning up expired ban."
                     )
                     continue
-            except discord.HTTPException:
-                continue
             count += 1
             await database_factory.delete(
                 channel_snowflake=channel_snowflake,
@@ -113,23 +111,26 @@ async def clean_ban_overwrites() -> int:
                     f"Unable to locate channel {channel_snowflake} in guild {guild.name} ({guild_snowflake}) for removing overwrite."
                 )
                 continue
-            try:
-                member = await guild.fetch_member(member_snowflake)
-                count += 1
+            member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
+            if member is not None:
                 try:
                     await channel.set_permissions(
                         target=member, overwrite=None, reason="Resetting ban overwrite."
                     )
                 except discord.Forbidden as e:
                     bot.logger.error(str(e).capitalize())
-                await database_factory.update(
-                    set_kwargs=set_kwargs, where_kwargs=where_kwargs
+            else:
+                simplified_member = bot.registry.get(MemberState).active.get(
+                    member_snowflake, None
                 )
-            except discord.NotFound:
-                bot.logger.debug(
-                    f"Unable to locate member {member_snowflake} in channel {channel.name} ({channel.id}) in guild {guild.name} ({guild_snowflake}) for removing overwrite."
-                )
-                continue
-            except discord.HTTPException:
-                continue
+                if not simplified_member:
+                    bot.logger.debug(
+                        f"Unable to locate member {member_snowflake} in channel {channel.name} ({channel.id}) in guild {guild.name} ({guild_snowflake}) for removing overwrite."
+                    )
+                    continue
+            count += 1
+            await database_factory.update(
+                set_kwargs=set_kwargs, where_kwargs=where_kwargs
+            )
+ 
     return count

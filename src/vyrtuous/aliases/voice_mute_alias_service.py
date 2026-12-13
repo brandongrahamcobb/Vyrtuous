@@ -62,21 +62,17 @@ async def enable(
     channel = guild.get_channel(channel_snowflake)
     if channel is None:
         raise ChannelNotFound(str(channel_snowflake))
-    member = guild.get_member(member_snowflake)
-    if member is None:
-        simplified_member = bot.registry.get(MemberState).active.get(
-            member_snowflake, None
-        )
+    member = await bot.registry.get(MemberState).get_or_fetch_and_cache(guild=guild, member_snowflake=member_snowflake)
+    if member is not None and member.voice and member.voice.channel and member.voice.channel.id == channel_snowflake:
+        is_channel_scope = True
+        try:
+            await member.edit(mute=True, reason=reason)
+        except discord.Forbidden:
+            raise
+    else:
+        simplified_member = bot.registry.get(MemberState).active.get(member_snowflake)
         if not simplified_member:
             raise MemberNotFound(str(member_snowflake))
-    else:
-        if member.voice and member.voice.channel:
-            if member.voice.channel.id == channel_snowflake:
-                is_channel_scope = True
-                try:
-                    await member.edit(mute=True, reason=reason)
-                except discord.Forbidden:
-                    raise
     return is_channel_scope
 
 
@@ -132,7 +128,7 @@ async def voice_mute_by_message(
         role_snowflake=None,
         target=ctx.target,
     )
-    embed = build_voice_mute_embed(
+    embed = await build_voice_mute_embed(
         channel_snowflake=ctx.channel_snowflake,
         duration=ctx.duration,
         guild_snowflake=ctx.guild_snowflake,
@@ -142,7 +138,7 @@ async def voice_mute_by_message(
     return embed
 
 
-def build_voice_mute_embed(
+async def build_voice_mute_embed(
     channel_snowflake: int,
     duration: DurationObject,
     guild_snowflake: int,
@@ -157,8 +153,8 @@ def build_voice_mute_embed(
     channel = guild.get_channel(channel_snowflake)
     if channel is None:
         raise ChannelNotFound(str(channel_snowflake))
-    member = guild.get_member(member_snowflake)
-    if member:
+    member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
+    if member is not None:
         display_name = member.display_name
         member_str = member.mention
     else:

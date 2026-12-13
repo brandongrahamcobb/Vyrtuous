@@ -61,7 +61,33 @@ class MemberState:
     invincible: defaultdict[int, set[int]] = field(
         default_factory=lambda: defaultdict(set)
     )
+    cached: dict[int, tuple[int, discord.Member]] = field(default_factory=dict)
 
+    async def get_or_fetch_and_cache(self, guild: discord.Guild, member_snowflake: int):
+        member = guild.get_member(member_snowflake)
+        if member is not None:
+            return member
+        cached = self.cached.get(member_snowflake)
+        if cached is not None and cached[0] == guild.id:
+            return cached[1]
+        try:
+            member = await guild.fetch_member(member_snowflake)
+        except discord.NotFound:
+            return None
+        except discord.HTTPException:
+            raise
+        self.cached[member_snowflake] = (guild.id, member)
+        return member
+
+    async def fetch_and_update_cache(self, guild: discord.Guild, member_snowflake: int):
+        try:
+            member = await guild.fetch_member(member_snowflake)
+        except discord.NotFound:
+            return None
+        except discord.HTTPException:
+            raise
+        self.cached[member_snowflake] = (guild.id, member)
+        return member
 
 @dataclass
 class ChannelState:

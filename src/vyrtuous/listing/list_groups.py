@@ -26,7 +26,7 @@ from vyrtuous.db.database_factory import DatabaseFactory
 from vyrtuous.db.permission_entry import PermissionEntry
 from vyrtuous.listing import list_service
 from vyrtuous.permissions import permission_service
-from vyrtuous.utils.errors.error import CheckFailure
+from vyrtuous.utils.errors.error import CheckFailure, MemberNotFound
 from vyrtuous.utils.messaging import emojis
 
 MODEL = PermissionEntry
@@ -90,19 +90,19 @@ async def build_pages(
     bot: DiscordBot = DiscordBot.get_instance()
     lines: list[str] = []
     pages: list[discord.Embed] = []
-
+    obj_name = None
     if member_snowflake:
-        member = bot.get_user(member_snowflake)
-        if member is None:
-            simplified_member = bot.registry.get(MemberState).active.get(
-                member_snowflake, None
-            )
-            if simplified_member:
-                obj_name = simplified_member[0]
-            else:
-                return "This command must target a valid member."
-        else:
+        try:
+            member = await bot.fetch_user(member_snowflake)
             obj_name = member.display_name
+        except discord.NotFound:
+            simplified_member = bot.registry.get(MemberState).active.get(member_snowflake)
+            if not simplified_member:
+                return "This command must target a valid member."
+            obj_name = simplified_member[0]
+        except discord.HTTPException:
+            raise
+        member = bot.get_user(member_snowflake)
     elif guild_snowflake and channel_snowflake:
         guild = bot.get_guild(guild_snowflake)
         if guild is None:

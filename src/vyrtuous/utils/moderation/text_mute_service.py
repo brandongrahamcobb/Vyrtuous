@@ -86,7 +86,7 @@ async def is_text_muted(
 
 
 async def is_text_muted_then_mute_and_reset_cooldown(
-    channel: discord.abc.GuildChannel, member: discord.Member
+    channel: discord.abc.GuildChannel, member: discord.Member, message: discord.Message
 ) -> None:
     bot: DiscordBot = DiscordBot.get_instance()
     if await is_text_muted(channel=channel, member=member):
@@ -98,6 +98,7 @@ async def is_text_muted_then_mute_and_reset_cooldown(
                 reason="Reinstating active text-mute.",
             )
             await update_last_text_muted(channel=channel, member=member)
+            await message.delete()
         except discord.Forbidden as e:
             bot.logger.warning(e)
 

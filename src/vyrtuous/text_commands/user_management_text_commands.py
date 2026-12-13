@@ -266,7 +266,7 @@ class UserManagementTextCommands(commands.Cog):
         #     )
         # else:
         #     channel_snowflake = ctx.channel.id
-        if not vegan_service.is_vegan(
+        if not await vegan_service.is_vegan(
             guild_snowflake=guild_snowflake, member_snowflake=ctx.author.id
         ):
             return await tick.end(warning="Author is not a vegan.")

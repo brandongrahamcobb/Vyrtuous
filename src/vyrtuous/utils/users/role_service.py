@@ -22,6 +22,7 @@ import discord
 from vyrtuous.aliases import role_alias_service, unrole_alias_service
 from vyrtuous.aliases.alias_context import AliasContext
 from vyrtuous.bot.discord_bot import DiscordBot
+from vyrtuous.cache.registry import MemberState
 from vyrtuous.utils.errors.error import GuildNotFound, MemberNotFound, RoleNotFound
 
 
@@ -35,7 +36,7 @@ async def enforce_or_undo(
     role = guild.get_role(alias_ctx.role_snowflake)
     if role is None:
         raise RoleNotFound(str(alias_ctx.role_snowflake))
-    member = guild.get_member(alias_ctx.member_snowflake)
+    member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=alias_ctx.member_snowflake)
     if member is None:
         raise MemberNotFound(str(alias_ctx.member_snowflake))
     if role in member.roles:
