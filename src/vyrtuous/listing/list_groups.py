@@ -321,5 +321,5 @@ async def build_summary_pages(author_snowflake: int, display_name: str, guild_sn
             else:
                 embed.add_field(name=section_name, value='N/A', inline=False)
         pages.append(embed)
-   return pages
+    return pages
 
