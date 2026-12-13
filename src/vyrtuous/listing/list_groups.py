@@ -96,6 +96,7 @@ async def build_pages(
         channel_snowflake=channel_snowflake,
     )
     title = f"{emojis.get_random_emoji()} {group.name}s"
+    guild = None
     if member_snowflake:
         try:
             member = await bot.fetch_user(member_snowflake)
@@ -139,14 +140,34 @@ async def build_pages(
             title=title, description=description, color=discord.Color.blue()
         )
         for member_snowflake_, member_data in scope_data.get("members", {}).items():
-            if member_snowflake is not None and member_snowflake_ != member_snowflake:
-                continue
             display = None
-            simplified_member = bot.registry.get(MemberState).active.get(member_snowflake_)
-            if simplified_member:
-                display = f"{simplified_member[0]} ({member_snowflake_})"
+            if len(scope_data.get("members", {})) <= 120:
+                if guild:
+                    member = await bot.registry.get(MemberState).get_or_fetch_and_cache(guild=guild, member_snowflake=member_snowflake_)
+                    if member:
+                        display = f"{member.mention}"
+                    else:
+                        simplified_member = bot.registry.get(MemberState).active.get(member_snowflake_)
+                        if simplified_member:
+                            display = f"{simplified_member[0]} ({member_snowflake_})"
+                        else:
+                            display = f"{member_snowflake_}"
+                else:
+                    member = await bot.fetch_user(member_snowflake_)
+                if member:
+                    display = f"{member.mention}"
+                else:
+                    simplified_member = bot.registry.get(MemberState).active.get(member_snowflake_)
+                    if simplified_member:
+                        display = f"{simplified_member[0]} ({member_snowflake_})"
+                    else:
+                        display = f"{member_snowflake_}"
             else:
-                display = f"{member_snowflake_}"
+                simplified_member = bot.registry.get(MemberState).active.get(member_snowflake_)
+                if simplified_member:
+                    display = f"{simplified_member[0]} ({member_snowflake_})"
+                else:
+                    display = f"{member_snowflake_}"
             member_n += 1
             groups = member_data.get("groups", {})
             if group.scope is not PermissionScope.CHANNEL:
