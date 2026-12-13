@@ -102,7 +102,6 @@ async def build_pages(
             obj_name = simplified_member[0]
         except discord.HTTPException:
             raise
-        member = bot.get_user(member_snowflake)
     elif guild_snowflake and channel_snowflake:
         guild = bot.get_guild(guild_snowflake)
         if guild is None:

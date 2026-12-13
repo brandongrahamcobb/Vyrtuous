@@ -101,7 +101,7 @@ async def build_pages(guild_snowflake: int, obj) -> str | list[discord.Embed]:
         )
         embed = discord.Embed(
             title=title,
-            description=f"**Total active vegans:** {vegan_n}",
+            description=f"**Total:** {vegan_n}",
             color=discord.Color.blue(),
         )
         return [embed] if vegan_n else "No active vegans found."

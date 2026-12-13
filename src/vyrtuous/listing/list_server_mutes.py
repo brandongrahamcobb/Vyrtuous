@@ -98,10 +98,10 @@ async def build_pages(guild_snowflake: int, obj) -> str | list[discord.Embed]:
         )
         embed = discord.Embed(
             title=title,
-            description=f"**Total active server mutes:** {smute_n}",
+            description=f"**Total:** {smute_n}",
             color=discord.Color.blue(),
         )
-        return [embed] if smute_n else "No active server mutes found."
+        return [embed] if smute_n else "No active server-mutes found."
 
     for guild_snowflake, guild_data in processed_dictionary.data.items():
         smute_n = 0

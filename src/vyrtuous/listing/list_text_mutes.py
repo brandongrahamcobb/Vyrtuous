@@ -114,7 +114,7 @@ async def build_pages(guild_snowflake: int, obj) -> str | list[discord.Embed]:
         )
         embed = discord.Embed(
             title=title,
-            description=f"**Total active text-mutes:** {tmute_n}",
+            description=f"**Total:** {tmute_n}",
             color=discord.Color.blue(),
         )
         return [embed] if tmute_n else "No active text-mutes found."
@@ -126,7 +126,7 @@ async def build_pages(guild_snowflake: int, obj) -> str | list[discord.Embed]:
         )
         embed = discord.Embed(
             title=title,
-            description=f"**Total active text-mutes:** {tmute_n}",
+            description=f"**Total:** {tmute_n}",
             color=discord.Color.blue(),
         )
         return [embed] if tmute_n else "No active text-mutes found."
