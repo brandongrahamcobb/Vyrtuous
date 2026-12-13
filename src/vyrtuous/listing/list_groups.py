@@ -90,7 +90,51 @@ async def build_pages(
     bot: DiscordBot = DiscordBot.get_instance()
     lines: list[str] = []
     pages: list[discord.Embed] = []
+    dictionary = await build_dictionary(
+        group=group,
+        guild_snowflake=guild_snowflake,
+        channel_snowflake=channel_snowflake,
+    )
     obj_name = None
+    if guild_snowflake and channel_snowflake:
+        guild = bot.get_guild(guild_snowflake)
+        if guild is None:
+            return f"No {group.name}s found."
+        channel = guild.get_channel(channel_snowflake)
+        if channel is None:
+            return f"No {group.name}s found."
+        obj_name = channel.name
+        title = f"{emojis.get_random_emoji()} {group.name}s for {obj_name}"
+        group_n = sum(
+            channel.id in member_data.get('groups', {})
+            for guild_data in dictionary.values()
+            for member_data in guild_data.get('members', {}).values()
+        )
+        embed = discord.Embed(
+            title=title,
+            description=f'**Total:** {group_n}',
+            color=discord.Color.blue(),
+        )
+        return [embed] if group_n else f'No {group.name}s found.'
+    elif guild_snowflake:
+        guild = bot.get_guild(guild_snowflake)
+        if guild is None:
+            return f"No {group.name}s found."
+        obj_name = guild.name
+        title = f"{emojis.get_random_emoji()} {group.name}s for {obj_name}"
+        group_n = sum(
+            len(member_data.get('groups', {}))
+            for guild_data in dictionary.values()
+            for member_data in guild_data.get('members', {}).values()
+        )
+        embed = discord.Embed(
+            title=title,
+            description=f'**Total:** {group_n}',
+            color=discord.Color.blue(),
+        )
+        return [embed] if group_n else f'No {group.name}s found.'
+    else:
+        return f"No {group.name}s found."
     if member_snowflake:
         try:
             member = await bot.fetch_user(member_snowflake)
@@ -102,85 +146,65 @@ async def build_pages(
             obj_name = simplified_member[0]
         except discord.HTTPException:
             raise
-    elif guild_snowflake and channel_snowflake:
-        guild = bot.get_guild(guild_snowflake)
-        if guild is None:
-            return f"No {group.name}s found."
-        channel = guild.get_channel(channel_snowflake)
-        if channel is None:
-            return f"No {group.name}s found."
-        obj_name = channel.name
-    elif guild_snowflake:
-        guild = bot.get_guild(guild_snowflake)
-        if guild is None:
-            return f"No {group.name}s found."
-        obj_name = guild.name
-    else:
-        return f"No {group.name}s found."
-    title = f"{emojis.get_random_emoji()} {group.name}s for {obj_name}"
-    dictionary = await build_dictionary(
-        group=group,
-        guild_snowflake=guild_snowflake,
-        channel_snowflake=channel_snowflake,
-    )
-    for scope_key, scope_data in dictionary.items():
-        member_n = 0
-        field_count = 0
-        lines: list[str] = []
-        if isinstance(scope_key, str):
-            guild = None
-            description = "Global"
-        else:
-            guild = bot.get_guild(scope_key)
-            if guild is None:
-                continue
-            description = guild.name
-        embed = discord.Embed(
-            title=title, description=description, color=discord.Color.blue()
-        )
-        for member_snowflake_, member_data in scope_data.get("members", {}).items():
-            if member_snowflake is not None and member_snowflake_ != member_snowflake:
-                continue
-            member = (
-                guild.get_member(member_snowflake_)
-                if guild
-                else bot.get_user(member_snowflake_)
-            )
-            if member:
-                display = f"{member.mention}"
+        title = f"{emojis.get_random_emoji()} {group.name}s for {obj_name}"
+        for scope_key, scope_data in dictionary.items():
+            member_n = 0
+            field_count = 0
+            lines: list[str] = []
+            if isinstance(scope_key, str):
+                guild = None
+                description = "Global"
             else:
-                simplified_member = bot.registry.get(MemberState).active.get(
-                    member_snowflake_, None
-                )
-                if not simplified_member:
+                guild = bot.get_guild(scope_key)
+                if guild is None:
                     continue
-                display = f"{simplified_member[0]} ({member_snowflake_})"
-            member_n += 1
-            groups = member_data.get("groups", {})
-            if group.scope is not PermissionScope.CHANNEL:
-                lines.append(f"**User:** {display}")
-                field_count += 1
-            else:
-                for channel_snowflake_ in groups:
-                    channel = guild.get_channel(channel_snowflake_) if guild else None
-                    if channel is None:
+                description = guild.name
+            embed = discord.Embed(
+                title=title, description=description, color=discord.Color.blue()
+            )
+            for member_snowflake_, member_data in scope_data.get("members", {}).items():
+                if member_snowflake is not None and member_snowflake_ != member_snowflake:
+                    continue
+                member = (
+                    guild.get_member(member_snowflake_)
+                    if guild
+                    else bot.get_user(member_snowflake_)
+                )
+                if member:
+                    display = f"{member.mention}"
+                else:
+                    simplified_member = bot.registry.get(MemberState).active.get(
+                        member_snowflake_, None
+                    )
+                    if not simplified_member:
                         continue
+                    display = f"{simplified_member[0]} ({member_snowflake_})"
+                member_n += 1
+                groups = member_data.get("groups", {})
+                if group.scope is not PermissionScope.CHANNEL:
                     lines.append(f"**User:** {display}")
                     field_count += 1
-            if field_count >= list_service.CHUNK_SIZE:
-                embed.add_field(
-                    name="Information", value="\n".join(lines), inline=False
-                )
-                embed = list_service.flush_page(embed, pages, title, description)
-                lines = []
-                field_count = 0
-        if lines:
-            embed.add_field(name="Information", value="\n".join(lines), inline=False)
-        if member_n == 0:
-            continue
-        original_description = embed.description or ""
-        embed.description = f"**{original_description} ({member_n})**"
-        pages.append(embed)
+                else:
+                    for channel_snowflake_ in groups:
+                        channel = guild.get_channel(channel_snowflake_) if guild else None
+                        if channel is None:
+                            continue
+                        lines.append(f"**User:** {display}")
+                        field_count += 1
+                if field_count >= list_service.CHUNK_SIZE:
+                    embed.add_field(
+                        name="Information", value="\n".join(lines), inline=False
+                    )
+                    embed = list_service.flush_page(embed, pages, title, description)
+                    lines = []
+                    field_count = 0
+            if lines:
+                embed.add_field(name="Information", value="\n".join(lines), inline=False)
+            if member_n == 0:
+                continue
+            original_description = embed.description or ""
+            embed.description = f"**{original_description} ({member_n})**"
+            pages.append(embed)
     if not pages:
         return f"No {group.name}s found."
     return pages
