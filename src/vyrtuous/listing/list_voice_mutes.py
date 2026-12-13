@@ -203,7 +203,7 @@ async def build_pages(
         ).items():
             vmute_n += 1
             field_count += 1
-            member = guild.get_member(member_snowflake)
+            member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
             if member:
                 if not isinstance(obj, discord.Member):
                     lines.append(f"**User:** {member.mention}")

@@ -115,7 +115,7 @@ async def build_pages(guild_snowflake: int, obj) -> str | list[discord.Embed]:
             title=title, description=guild.name, color=discord.Color.blue()
         )
         for member_snowflake, dictionary in guild_data.get("members", {}).items():
-            member = guild.get_member(member_snowflake)
+            member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
             if member:
                 if not isinstance(obj, discord.Member):
                     lines.append(f"**User:** {member.display_name} {member.mention}")

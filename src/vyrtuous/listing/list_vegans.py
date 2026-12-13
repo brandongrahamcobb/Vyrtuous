@@ -119,7 +119,7 @@ async def build_pages(guild_snowflake: int, obj) -> str | list[discord.Embed]:
             title=title, description=guild.name, color=discord.Color.blue()
         )
         for member_snowflake, vegan_dictionary in guild_data.get("members", {}).items():
-            member = guild.get_member(member_snowflake)
+            member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
             if member:
                 if not thumbnail and isinstance(obj, discord.Member):
                     embed.set_thumbnail(url=obj.display_avatar.url)
