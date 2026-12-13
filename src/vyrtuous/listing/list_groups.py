@@ -133,9 +133,7 @@ async def build_pages(
             color=discord.Color.blue(),
         )
         return [embed] if group_n else f'No {group.name}s found.'
-    else:
-        return f"No {group.name}s found."
-    if member_snowflake:
+    elif member_snowflake:
         try:
             member = await bot.fetch_user(member_snowflake)
             obj_name = member.display_name
@@ -277,6 +275,8 @@ async def build_summary_pages(author_snowflake: int, display_name: str, guild_sn
     for (guild_name, channel_name), groups in channel_groups.items():
         for group in groups:
             group_entries.append(('💬 Channel', f'{guild_name} → #{channel_name}', f'• {group.name}'))
+    if not group_entries:
+        return f'{display_name} has no assigned groups.'
     pages = []
     embed = discord.Embed(color=discord.Color.blurple(), title=f'Groups for {display_name}')
     field_count = 0
@@ -321,5 +321,5 @@ async def build_summary_pages(author_snowflake: int, display_name: str, guild_sn
             else:
                 embed.add_field(name=section_name, value='N/A', inline=False)
         pages.append(embed)
-    return pages
+   return pages
 
