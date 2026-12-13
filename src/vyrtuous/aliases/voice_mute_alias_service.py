@@ -63,12 +63,13 @@ async def enable(
     if channel is None:
         raise ChannelNotFound(str(channel_snowflake))
     member = await bot.registry.get(MemberState).get_or_fetch_and_cache(guild=guild, member_snowflake=member_snowflake)
-    if member is not None and member.voice and member.voice.channel and member.voice.channel.id == channel_snowflake:
-        is_channel_scope = True
-        try:
-            await member.edit(mute=True, reason=reason)
-        except discord.Forbidden:
-            raise
+    if member is not None:
+        if member.voice and member.voice.channel and member.voice.channel.id == channel_snowflake:
+            is_channel_scope = True
+            try:
+                await member.edit(mute=True, reason=reason)
+            except discord.Forbidden:
+                raise
     else:
         simplified_member = bot.registry.get(MemberState).active.get(member_snowflake)
         if not simplified_member:
