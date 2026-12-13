@@ -498,9 +498,9 @@ class GrantView(discord.ui.View):
         try:
             member = await bot.fetch_user(member_snowflake)
         except discord.NotFound:
-            raise MemberNotFound(str(member_snowflake))
+            pass
         except discord.HTTPException:
-            raise
+            pass
         display_name = None
         member_str = None
         if member:
