@@ -435,7 +435,7 @@ class RevokeView(discord.ui.View):
                 group_alias=self.__selected_group.alias,
                 singular=True,
             )
-            embed = self.build_revoke_embed(
+            embed = await self.build_revoke_embed(
                 group=self.__selected_group,
                 member_snowflake=self.__ctx.member_snowflake,
                 channel_snowflake=self.__selected_channel.id,
@@ -449,7 +449,7 @@ class RevokeView(discord.ui.View):
                 group_name=self.__selected_group.alias,
                 singular=True,
             )
-            embed = self.build_revoke_embed(
+            embed = await self.build_revoke_embed(
                 group=self.__selected_group,
                 member_snowflake=self.__ctx.member_snowflake,
                 guild_snowflake=self.__selected_guild.id,
@@ -461,7 +461,7 @@ class RevokeView(discord.ui.View):
                 member_snowflake=self.__ctx.member_snowflake,
                 group_name=self.__selected_group.alias,
             )
-            embed = self.build_revoke_embed(
+            embed = await self.build_revoke_embed(
                 group=self.__selected_group,
                 member_snowflake=self.__ctx.member_snowflake,
             )

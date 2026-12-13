@@ -410,7 +410,7 @@ class GrantView(discord.ui.View):
                 guild_snowflake=self.__selected_guild.id,
                 member_snowflake=self.__member_snowflake,
             )
-            embed = self.build_grant_embed(
+            embed = await self.build_grant_embed(
                 group=self.__selected_group,
                 member_snowflake=self.__member_snowflake,
                 channel_snowflake=self.__selected_channel.id,
@@ -439,7 +439,7 @@ class GrantView(discord.ui.View):
                 guild_snowflake=self.__selected_guild.id,
                 member_snowflake=self.__member_snowflake,
             )
-            embed = self.build_grant_embed(
+            embed = await self.build_grant_embed(
                 group=self.__selected_group,
                 member_snowflake=self.__member_snowflake,
                 guild_snowflake=self.__selected_guild.id,
@@ -464,7 +464,7 @@ class GrantView(discord.ui.View):
                 group_alias=self.__selected_group.alias,
                 member_snowflake=self.__member_snowflake,
             )
-            embed = self.build_grant_embed(
+            embed = await self.build_grant_embed(
                 group=self.__selected_group,
                 member_snowflake=self.__member_snowflake,
             )
