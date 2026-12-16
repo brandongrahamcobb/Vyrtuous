@@ -372,7 +372,7 @@ async def alert_mute(
         timeout=900.0,
     ):
         if isinstance(channel, discord.channel.VocalGuildChannel):
-            member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
+            member = await bot.registry.get(MemberState).get_or_fetch_and_cache(guild=guild, member_snowflake=member_snowflake)
             if member:
                 duration_builder = DurationBuilder()
                 embed = discord.Embed(

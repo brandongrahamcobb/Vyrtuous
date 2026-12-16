@@ -50,35 +50,35 @@ async def clean_expired_voice_mutes() -> int:
                     f"Unable to locate channel {channel_snowflake} in guild {guild.name} ({guild_snowflake}) while cleaning up expired voice-mute."
                 )
                 continue
-            member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
-            if member is not None:
-                if (
-                    member.voice
-                    and member.voice.channel
-                    and member.voice.channel.id == channel_snowflake
-                ):
-                    try:
-                        await member.edit(mute=False)
-                        bot.logger.debug(
-                            f"Undone voice-mute for member {member.display_name} ({member.id}) in channel {channel.name} ({channel.id}) in guild {guild.name} ({guild_snowflake})."
-                        )
-                    except discord.Forbidden as e:
-                        bot.logger.warning(
-                            f"Unable to undo voice-mute for member {member.display_name} ({member.id}) in channel {channel.name} ({channel.id}) in guild {guild.name} ({guild_snowflake}). {str(e).capitalize()}"
-                        )
-                else:
-                    bot.logger.debug(
-                        f"Member {member.display_name} ({member.id}) is not in channel {channel.name} ({channel.id}) in guild {guild.name} ({guild_snowflake}), skipping undo voice-mute."
-                    )
-            else:
-                simplified_member = bot.registry.get(MemberState).active.get(
-                    member_snowflake, None
-                )
-                if not simplified_member:
-                    bot.logger.debug(
-                        f"Unable to locate member {member_snowflake} in channel {channel.name} ({channel.id}) in guild {guild.name} ({guild.name}) while cleaning up expired voice-mute."
-                    )
-                    continue
+            # member = await bot.registry.get(MemberState).fetch_and_update_cache(guild=guild, member_snowflake=member_snowflake)
+            # if member is not None:
+            #     if (
+            #         member.voice
+            #         and member.voice.channel
+            #         and member.voice.channel.id == channel_snowflake
+            #     ):
+            #         try:
+            #             await member.edit(mute=False)
+            #             bot.logger.debug(
+            #                 f"Undone voice-mute for member {member.display_name} ({member.id}) in channel {channel.name} ({channel.id}) in guild {guild.name} ({guild_snowflake})."
+            #             )
+            #         except discord.Forbidden as e:
+            #             bot.logger.warning(
+            #                 f"Unable to undo voice-mute for member {member.display_name} ({member.id}) in channel {channel.name} ({channel.id}) in guild {guild.name} ({guild_snowflake}). {str(e).capitalize()}"
+            #             )
+            #     else:
+            #         bot.logger.debug(
+            #             f"Member {member.display_name} ({member.id}) is not in channel {channel.name} ({channel.id}) in guild {guild.name} ({guild_snowflake}), skipping undo voice-mute."
+            #         )
+            # else:
+            #     simplified_member = bot.registry.get(MemberState).active.get(
+            #         member_snowflake, None
+            #     )
+            #     if not simplified_member:
+            #         bot.logger.debug(
+            #             f"Unable to locate member {member_snowflake} in channel {channel.name} ({channel.id}) in guild {guild.name} ({guild.name}) while cleaning up expired voice-mute."
+            #         )
+            #         continue
             count += 1
             await database_factory.delete(
                 channel_snowflake=channel_snowflake,
